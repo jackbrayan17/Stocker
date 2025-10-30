@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}Inventaire - Stocker{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1>
+            {% if movement_type == 'incoming' %}
+                <span data-i18n="incoming">Entrées</span>
+            {% else %}
+                <span data-i18n="outgoing">Sorties</span>
+            {% endif %}
+        </h1>
+        <p data-i18n="inventory_description">Ajoutez des mouvements et consultez l'historique en temps réel.</p>
+    </div>
+</section>
+
+<section class="card">
+    <form method="post" action="{{ url_for('add_inventory', movement_type=movement_type) }}" class="form-grid">
+        {% if user['role'] == 'admin' %}
+            <input type="hidden" name="restaurant_id" value="{{ restaurant_id }}">
+        {% endif %}
+        <label>
+            <span data-i18n="template">Produit fréquent</span>
+            <select name="product_id">
+                <option value="" data-i18n="choose_product">Choisir</option>
+                {% for template in templates %}
+                    <option value="{{ template.id }}">{{ template.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <label>
+            <span data-i18n="product_name">Nom du produit</span>
+            <input type="text" name="product_name" placeholder="Pizza Regina" required>
+        </label>
+        <label>
+            <span data-i18n="quantity">Quantité</span>
+            <input type="number" name="quantity" min="0" step="0.01" required>
+        </label>
+        <label>
+            <span data-i18n="unit">Unité</span>
+            <input type="text" name="unit" placeholder="kg, sacs, pièces">
+        </label>
+        <label>
+            <span data-i18n="unit_price">Prix unitaire</span>
+            <input type="number" name="unit_price" min="0" step="0.01">
+        </label>
+        <label>
+            <span data-i18n="total_price">Prix total</span>
+            <input type="number" name="total_price" min="0" step="0.01">
+        </label>
+        {% if movement_type == 'outgoing' %}
+            <label>
+                <span data-i18n="customer_name">Nom client</span>
+                <input type="text" name="customer_name" placeholder="Nom (optionnel)">
+            </label>
+            <label>
+                <span data-i18n="customer_phone">Numéro client</span>
+                <input type="text" name="customer_phone" placeholder="Téléphone (optionnel)">
+            </label>
+        {% endif %}
+        <label class="full">
+            <span data-i18n="notes">Notes</span>
+            <textarea name="notes" rows="2" placeholder="Observations"></textarea>
+        </label>
+        <button type="submit" class="btn-primary" data-i18n="save_movement">Enregistrer</button>
+    </form>
+</section>
+
+<section class="card">
+    <h2 data-i18n="history">Historique</h2>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th data-i18n="date">Date</th>
+                    <th data-i18n="product_name">Produit</th>
+                    <th data-i18n="quantity">Quantité</th>
+                    <th data-i18n="unit_price">Prix U.</th>
+                    <th data-i18n="total_price">Total</th>
+                    {% if movement_type == 'outgoing' %}
+                        <th data-i18n="customer_name">Client</th>
+                        <th data-i18n="customer_phone">Téléphone</th>
+                    {% endif %}
+                    <th data-i18n="notes">Notes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for movement in movements %}
+                    <tr>
+                        <td>{{ movement.created_at | replace('T', ' ')[:16] }}</td>
+                        <td>{{ movement.product_name }}</td>
+                        <td>{{ movement.quantity }} {{ movement.unit }}</td>
+                        <td>{{ movement.unit_price or '-' }}</td>
+                        <td>{{ movement.total_price or '-' }}</td>
+                        {% if movement_type == 'outgoing' %}
+                            <td>{{ movement.customer_name or '-' }}</td>
+                            <td>{{ movement.customer_phone or '-' }}</td>
+                        {% endif %}
+                        <td>{{ movement.notes or '-' }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="{% if movement_type == 'outgoing' %}8{% else %}6{% endif %}" data-i18n="no_data">Aucune donnée</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

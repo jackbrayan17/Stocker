@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Restaurants - Stocker{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 data-i18n="restaurants_heading">Restaurants</h1>
+        <p data-i18n="restaurants_subheading">Créez et administrez les comptes de vos partenaires.</p>
+    </div>
+</section>
+
+<section class="grid">
+    <article class="card">
+        <h2 data-i18n="create_restaurant">Créer un restaurant</h2>
+        <form method="post" class="form-grid">
+            <label>
+                <span data-i18n="institution_name">Nom de l'institut</span>
+                <input type="text" name="institution_name" required>
+            </label>
+            <label>
+                <span data-i18n="name">Nom affiché</span>
+                <input type="text" name="name" required>
+            </label>
+            <label>
+                <span data-i18n="manager_name">Nom du manager</span>
+                <input type="text" name="manager_name" required>
+            </label>
+            <label>
+                <span data-i18n="institution_phone">Téléphone de l'institut</span>
+                <input type="text" name="institution_phone" required>
+            </label>
+            <label>
+                <span data-i18n="manager_phone">Téléphone du manager</span>
+                <input type="text" name="manager_phone" required>
+            </label>
+            <label>
+                <span data-i18n="email">Email</span>
+                <input type="email" name="email" required>
+            </label>
+            <label>
+                <span data-i18n="website">Site web</span>
+                <input type="url" name="website">
+            </label>
+            <label class="full">
+                <span data-i18n="address">Adresse</span>
+                <input type="text" name="address" required>
+            </label>
+            <label>
+                <span data-i18n="username">Identifiant</span>
+                <input type="text" name="username" required>
+            </label>
+            <label>
+                <span data-i18n="password">Mot de passe</span>
+                <input type="password" name="password" required>
+            </label>
+            <button type="submit" class="btn-primary" data-i18n="create">Créer</button>
+        </form>
+    </article>
+
+    <article class="card">
+        <h2 data-i18n="existing_restaurants">Restaurants existants</h2>
+        <ul class="list">
+            {% for restaurant in restaurants %}
+                <li>
+                    <div>
+                        <strong>{{ restaurant.name }}</strong>
+                        <p class="caption">{{ restaurant.address }}</p>
+                    </div>
+                    <span class="tag">{{ restaurant.manager_name }}</span>
+                </li>
+            {% else %}
+                <li data-i18n="no_data">Aucune donnée</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+{% endblock %}
