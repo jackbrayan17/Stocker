@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Stocker{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 data-i18n="dashboard_heading">Vue d'ensemble</h1>
+        <p data-i18n="dashboard_subheading">Suivez l'activité de vos stocks en temps réel.</p>
+    </div>
+    <form method="get" class="filters" id="periodFilters">
+        <input type="hidden" name="restaurant_id" value="{{ restaurant_id }}">
+        <button name="period" value="daily" class="chip {% if request.args.get('period', 'daily') == 'daily' %}active{% endif %}" data-i18n="period_daily">Aujourd'hui</button>
+        <button name="period" value="monthly" class="chip {% if request.args.get('period') == 'monthly' %}active{% endif %}" data-i18n="period_monthly">Ce mois</button>
+        <button name="period" value="yearly" class="chip {% if request.args.get('period') == 'yearly' %}active{% endif %}" data-i18n="period_yearly">Cette année</button>
+    </form>
+</section>
+
+{% if user['role'] == 'admin' %}
+    <form method="get" class="card" id="restaurantSelector">
+        <label>
+            <span data-i18n="select_restaurant">Choisissez un restaurant</span>
+            <select name="restaurant_id" onchange="this.form.submit()">
+                {% for restaurant in restaurants %}
+                    <option value="{{ restaurant.id }}" {% if restaurant.id == restaurant_id %}selected{% endif %}>{{ restaurant.name }}</option>
+                {% endfor %}
+            </select>
+        </label>
+    </form>
+{% endif %}
+
+{% if stats %}
+<section class="grid">
+    <article class="card highlight">
+        <h2 data-i18n="spent">Dépenses</h2>
+        <p class="value">{{ stats.spent | round(2) }} €</p>
+        <span class="caption" data-i18n="period_label">{{ stats.period_label }}</span>
+    </article>
+    <article class="card highlight">
+        <h2 data-i18n="revenue">Revenus</h2>
+        <p class="value">{{ stats.revenue | round(2) }} €</p>
+        <span class="caption" data-i18n="period_label">{{ stats.period_label }}</span>
+    </article>
+    <article class="card highlight">
+        <h2 data-i18n="profit">Résultat</h2>
+        <p class="value">{{ stats.profit | round(2) }} €</p>
+        <span class="caption" data-i18n="period_label">{{ stats.period_label }}</span>
+    </article>
+</section>
+
+<section class="grid">
+    <article class="card">
+        <h3 data-i18n="top_sellers">Plats les plus vendus</h3>
+        <ul class="list">
+            {% for item in stats.top_sellers %}
+                <li>
+                    <span>{{ item.product }}</span>
+                    <span class="tag">{{ item.quantity }}</span>
+                </li>
+            {% else %}
+                <li data-i18n="no_data">Aucune donnée</li>
+            {% endfor %}
+        </ul>
+    </article>
+    <article class="card">
+        <h3 data-i18n="inventory_alerts">Alertes de stock</h3>
+        <ul class="list">
+            {% for alert in stats.alerts %}
+                <li class="alert">
+                    <span>{{ alert.product }}</span>
+                    <span class="tag danger">{{ alert.balance }} {{ alert.unit }}</span>
+                </li>
+            {% else %}
+                <li data-i18n="no_alerts">Aucune alerte</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+
+<section class="card">
+    <h3 data-i18n="stock_trends">Tendance des stocks</h3>
+    <canvas id="stockChart" data-endpoint="{{ url_for('api_stock_levels', restaurant_id=restaurant_id) }}"></canvas>
+</section>
+{% else %}
+    <article class="card" data-i18n="no_stats">Sélectionnez un restaurant pour voir les statistiques.</article>
+{% endif %}
+{% endblock %}

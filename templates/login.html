@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Connexion - Stocker{% endblock %}
+{% block content %}
+<section class="auth-card animate__animated animate__fadeInUp">
+    <h1 data-i18n="login_title">Connexion</h1>
+    <p class="subtitle" data-i18n="login_subtitle">Gérez vos stocks en un clin d'œil.</p>
+    <form method="post" class="form-grid">
+        <label>
+            <span data-i18n="username">Identifiant</span>
+            <input type="text" name="username" required autocomplete="username" placeholder="superadmin">
+        </label>
+        <label>
+            <span data-i18n="password">Mot de passe</span>
+            <input type="password" name="password" required autocomplete="current-password" placeholder="admin0000">
+        </label>
+        <button type="submit" class="btn-primary" data-i18n="login_cta">Se connecter</button>
+    </form>
+    <div class="info-card" data-i18n="login_info">Utilisez les identifiants fournis par l'administrateur.</div>
+</section>
+{% endblock %}

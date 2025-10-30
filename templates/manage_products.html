@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block title %}Produits - Stocker{% endblock %}
+{% block content %}
+<section class="page-header">
+    <div>
+        <h1 data-i18n="products_heading">Produits fréquents</h1>
+        <p data-i18n="products_subheading">Définissez les articles entrants et sortants pour accélérer la saisie.</p>
+    </div>
+</section>
+
+<form method="get" class="card">
+    <label>
+        <span data-i18n="select_restaurant">Choisissez un restaurant</span>
+        <select name="restaurant_id" onchange="this.form.submit()">
+            {% for restaurant in restaurants %}
+                <option value="{{ restaurant.id }}" {% if restaurant.id == selected_id %}selected{% endif %}>{{ restaurant.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+</form>
+
+{% if selected_id %}
+<section class="grid">
+    <article class="card">
+        <h2 data-i18n="add_product">Ajouter un produit</h2>
+        <form method="post" class="form-grid">
+            <input type="hidden" name="restaurant_id" value="{{ selected_id }}">
+            <label>
+                <span data-i18n="name">Nom</span>
+                <input type="text" name="name" required>
+            </label>
+            <label>
+                <span data-i18n="category">Catégorie</span>
+                <select name="category" required>
+                    <option value="incoming" data-i18n="incoming">Entrées</option>
+                    <option value="outgoing" data-i18n="outgoing">Sorties</option>
+                </select>
+            </label>
+            <label>
+                <span data-i18n="unit">Unité</span>
+                <input type="text" name="unit" placeholder="kg, sacs, pièces">
+            </label>
+            <label>
+                <span data-i18n="threshold">Seuil</span>
+                <input type="number" name="threshold" min="0" step="0.01">
+            </label>
+            <button type="submit" class="btn-primary" data-i18n="save">Enregistrer</button>
+        </form>
+    </article>
+    <article class="card">
+        <h2 data-i18n="existing_products">Produits existants</h2>
+        <ul class="list">
+            {% for product in products %}
+                <li>
+                    <div>
+                        <strong>{{ product.name }}</strong>
+                        <p class="caption">{{ product.category }}</p>
+                    </div>
+                    <span class="tag">{{ product.unit }}</span>
+                </li>
+            {% else %}
+                <li data-i18n="no_data">Aucune donnée</li>
+            {% endfor %}
+        </ul>
+    </article>
+</section>
+{% endif %}
+{% endblock %}
